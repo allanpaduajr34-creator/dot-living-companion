@@ -1,10 +1,12 @@
 
-const CACHE_NAME = "dot-companion-v1";
+const CACHE_NAME = "dot-companion-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./dot-icon-192.png",
+  "./dot-icon-512.png"
 ];
 
 self.addEventListener("install", event => {
