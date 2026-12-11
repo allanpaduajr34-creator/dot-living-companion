@@ -1,0 +1,1452 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#000000">
+<title>D.O.T. Living Companion V9.1</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: Arial, sans-serif;
+  touch-action: none;
+}
+
+#face {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000;
+  user-select: none;
+}
+
+/* THE WHOLE CHARACTER MOVES */
+#character {
+  position: absolute;
+  inset: 0;
+  transform: translate(0,0) rotate(0deg) scale(1);
+  transform-origin: center center;
+  transition: transform 1.5s cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
+
+/* EYES */
+.eye {
+  position: absolute;
+  width: 14vw;
+  height: 19vw;
+  max-width: 115px;
+  max-height: 155px;
+  min-width: 45px;
+  min-height: 65px;
+  top: 36%;
+  background: #39ff75;
+  border-radius: 50%;
+  box-shadow: 0 0 22px #39ff7540;
+  transition:
+    width .25s,
+    height .25s,
+    border-radius .25s,
+    transform .25s ease;
+}
+
+#leftEye { left: 25%; }
+#rightEye { right: 25%; }
+
+/* MOUTH */
+#mouth {
+  position: absolute;
+  width: 18vw;
+  height: 3vw;
+  min-height: 8px;
+  left: 50%;
+  top: 66%;
+  transform: translateX(-50%);
+  background: #39ff75;
+  border-radius: 50%;
+  transition: all .25s ease;
+}
+
+/* HEADPHONES */
+#headphones {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  width: 55vw;
+  height: 25vw;
+  max-width: 390px;
+  max-height: 175px;
+  transform: translateX(-50%);
+  display: none;
+  z-index: 8;
+  pointer-events: none;
+}
+
+#headphones.visible { display: block; }
+
+.headband {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 76%;
+  border: 9px solid #39ff75;
+  border-bottom: 0;
+  border-radius: 160px 160px 0 0;
+  filter: drop-shadow(0 0 9px #39ff7580);
+}
+
+.earcup {
+  position: absolute;
+  top: 43%;
+  width: 16%;
+  height: 47%;
+  background: #39ff75;
+  border: 5px solid #147c40;
+  border-radius: 12px;
+  box-shadow: 0 0 15px #39ff7580;
+}
+
+.earcup.left { left: 0; }
+.earcup.right { right: 0; }
+
+#musicNotes {
+  position: absolute;
+  top: 13%;
+  right: 12%;
+  color: #39ff75;
+  font-size: 30px;
+  display: none;
+  animation: musicFloat 1.5s ease-in-out infinite;
+}
+
+#musicNotes.visible { display: block; }
+
+@keyframes musicFloat {
+  0%,100% { transform: translateY(0) rotate(-8deg); }
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+
+/* SYMBOLS */
+#symbol {
+  position: absolute;
+  right: 12%;
+  top: 12%;
+  color: #39ff75;
+  font-size: 35px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+
+#symbol.show { opacity: 1; }
+
+#sleepText {
+  display: none;
+  position: absolute;
+  top: 18%;
+  right: 20%;
+  color: #39ff75;
+  font-size: 28px;
+}
+
+.sleeping #sleepText { display: block; }
+
+/* ACTIVITIES */
+#ball, #phone, #chess {
+  position: absolute;
+  z-index: 5;
+  font-size: 55px;
+  display: none;
+  pointer-events: none;
+}
+
+#ball.active, #phone.active, #chess.active {
+  display: block;
+}
+
+#burger {
+  position: absolute;
+  left: 7%;
+  bottom: 9%;
+  font-size: 55px;
+  display: none;
+  z-index: 10;
+  touch-action: none;
+  user-select: none;
+}
+
+#burger.visible { display: block; }
+
+#status {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #39ff75;
+  font-size: 10px;
+  letter-spacing: 3px;
+  opacity: .35;
+  pointer-events: none;
+}
+
+/* EXPRESSIONS */
+.happy .eye {
+  height: 5vw;
+  max-height: 35px;
+  border-radius: 50% 50% 10% 10%;
+}
+
+.happy #mouth {
+  width: 20vw;
+  height: 10vw;
+  border-radius: 0 0 50% 50%;
+}
+
+.laughing .eye {
+  height: 4px;
+  border-radius: 50%;
+}
+
+.laughing #mouth {
+  width: 23vw;
+  height: 15vw;
+  border-radius: 50%;
+}
+
+.surprised .eye {
+  width: 16vw;
+  height: 23vw;
+}
+
+.surprised #mouth {
+  width: 9vw;
+  height: 11vw;
+  border-radius: 50%;
+}
+
+.sad .eye { height: 12vw; }
+
+.sad #mouth {
+  width: 17vw;
+  height: 5vw;
+  border-radius: 50% 50% 0 0;
+}
+
+.angry .eye {
+  height: 12vw;
+  transform: rotate(-15deg);
+}
+
+.angry #mouth {
+  width: 17vw;
+  height: 3vw;
+}
+
+.confused #mouth {
+  width: 13vw;
+  transform: translateX(-50%) rotate(-12deg);
+}
+
+.sleeping .eye {
+  height: 5px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.sleeping #mouth {
+  width: 10vw;
+  height: 3vw;
+}
+
+.eating #mouth {
+  width: 14vw;
+  height: 14vw;
+  border-radius: 50%;
+}
+
+.dizzy .eye {
+  width: 14vw;
+  height: 14vw;
+  border: 5px solid #39ff75;
+  background: repeating-conic-gradient(
+    #39ff75 0deg 15deg,
+    transparent 15deg 30deg
+  );
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+.dizzy #mouth {
+  width: 14vw;
+  height: 4vw;
+}
+
+.excited .eye { height: 22vw; }
+
+.excited #mouth {
+  width: 20vw;
+  height: 11vw;
+  border-radius: 50%;
+}
+
+/* NEW EXPRESSIONS */
+
+.worried .eye {
+  height: 15vw;
+  transform: rotate(-8deg);
+}
+
+.worried #mouth {
+  width: 12vw;
+  height: 5vw;
+  border-radius: 50% 50% 0 0;
+}
+
+.sleepy .eye {
+  height: 9vw;
+  border-radius: 50%;
+}
+
+.sleepy #mouth {
+  width: 12vw;
+  height: 2vw;
+}
+
+.love .eye {
+  height: 15vw;
+  border-radius: 50%;
+}
+
+.love #mouth {
+  width: 18vw;
+  height: 8vw;
+  border-radius: 50%;
+}
+
+.bored .eye {
+  height: 8vw;
+}
+
+.bored #mouth {
+  width: 13vw;
+  height: 2vw;
+  border-radius: 0;
+}
+
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+</style>
+</head>
+
+<body>
+<div id="face">
+  <div id="character">
+
+    <div id="headphones">
+      <div class="headband"></div>
+      <div class="earcup left"></div>
+      <div class="earcup right"></div>
+    </div>
+
+    <div id="leftEye" class="eye"></div>
+    <div id="rightEye" class="eye"></div>
+    <div id="mouth"></div>
+
+    <div id="symbol"></div>
+    <div id="sleepText">Z z z</div>
+    <div id="musicNotes">♪ ♫</div>
+
+    <div id="ball">⚽</div>
+    <div id="burger">🍔</div>
+    <div id="phone">📱</div>
+    <div id="chess">♟️</div>
+
+  </div>
+  <div id="status">D.O.T.</div>
+</div>
+
+<script>
+const face = document.getElementById("face");
+const character = document.getElementById("character");
+const leftEye = document.getElementById("leftEye");
+const rightEye = document.getElementById("rightEye");
+const mouth = document.getElementById("mouth");
+const symbol = document.getElementById("symbol");
+
+const headphones = document.getElementById("headphones");
+const musicNotes = document.getElementById("musicNotes");
+
+const ball = document.getElementById("ball");
+const burger = document.getElementById("burger");
+const phone = document.getElementById("phone");
+const chess = document.getElementById("chess");
+
+const rand = (a,b) => Math.random()*(b-a)+a;
+
+let sleeping = false;
+let hungry = false;
+let busy = false;
+let dragging = false;
+let listening = false;
+let userInteracted = false;
+let wearingHeadphones = false;
+
+let lastInteraction = Date.now();
+let lastShake = 0;
+let touchStart = null;
+let touchMoves = 0;
+
+let activityTimer;
+let hungerTimer;
+let inactivityTimer;
+let gazeTimer;
+let activityEndTimer;
+let randomSoundTimer;
+let musicTimer;
+let soccerFrame;
+let audioContext;
+let recognition = null;
+
+/* KEEP SCREEN AWAKE */
+
+let wakeLock = null;
+
+async function keepScreenAwake() {
+  try {
+    if (!("wakeLock" in navigator)) {
+      console.log("Screen Wake Lock is not supported.");
+      return;
+    }
+
+    if (document.visibilityState !== "visible") return;
+
+    if (wakeLock && !wakeLock.released) return;
+
+    wakeLock = await navigator.wakeLock.request("screen");
+
+    wakeLock.addEventListener("release", () => {
+      wakeLock = null;
+    });
+
+    console.log("D.O.T. is keeping the screen awake.");
+  } catch (error) {
+    console.log("Could not activate Screen Wake Lock:", error);
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    keepScreenAwake();
+  }
+});
+
+/* EXPRESSIONS AND SYMBOLS */
+
+function expression(name="") {
+  face.className = name;
+}
+
+function showSymbol(value,duration=1800) {
+  symbol.textContent = value;
+  symbol.classList.add("show");
+
+  setTimeout(() => {
+    symbol.classList.remove("show");
+  },duration);
+}
+
+function look(x,y) {
+  leftEye.style.transform = `translate(${x}px,${y}px)`;
+  rightEye.style.transform = `translate(${x}px,${y}px)`;
+}
+
+/* WHOLE FACE MOVEMENT */
+
+function moveFace(x=0,y=0,tilt=0,scale=1) {
+  character.style.transform =
+    `translate(${x}vw,${y}vh) rotate(${tilt}deg) scale(${scale})`;
+}
+
+function returnToCenter() {
+  moveFace(0,0,0,1);
+}
+
+/* SOUND ENGINE */
+
+function sound(frequency=500,duration=.12,type="sine",volume=.045) {
+  try {
+    if (!audioContext) {
+      audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(
+      frequency,audioContext.currentTime
+    );
+
+    gain.gain.setValueAtTime(
+      volume,audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,audioContext.currentTime+duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime+duration);
+  } catch(e) {}
+}
+
+function randomSound() {
+  const sounds = [
+    () => {
+      sound(500,.12);
+      setTimeout(() => sound(750,.12),150);
+    },
+    () => {
+      sound(850,.08,"square",.025);
+      setTimeout(() => sound(650,.12),130);
+    },
+    () => {
+      sound(400,.18);
+      setTimeout(() => sound(550,.18),180);
+    },
+    () => sound(900,.08,"triangle"),
+    () => {
+      sound(600,.1);
+      setTimeout(() => sound(800,.1),120);
+      setTimeout(() => sound(1000,.16),240);
+    }
+  ];
+
+  sounds[Math.floor(Math.random()*sounds.length)]();
+}
+
+function happySound() {
+  sound(600,.1);
+  setTimeout(() => sound(850,.15),120);
+}
+
+function surprisedSound() {
+  sound(950,.22,"triangle");
+}
+
+function sadSound() {
+  sound(280,.35);
+}
+
+function angrySound() {
+  sound(150,.25,"sawtooth",.035);
+}
+
+function eatSound() {
+  sound(450,.08);
+  setTimeout(() => sound(350,.08),140);
+  setTimeout(() => sound(700,.2),280);
+}
+
+/* NATURAL WANDERING WITH BIGGER MOVEMENTS */
+
+const directions = [
+  {x:-90,y:0,fx:-8,fy:0,tilt:-5},
+  {x:90,y:0,fx:8,fy:0,tilt:5},
+  {x:0,y:-75,fx:0,fy:-7,tilt:0},
+  {x:0,y:75,fx:0,fy:7,tilt:0},
+
+  {x:-75,y:-55,fx:-7,fy:-6,tilt:-5},
+  {x:75,y:-55,fx:7,fy:-6,tilt:5},
+  {x:-75,y:55,fx:-7,fy:6,tilt:-5},
+  {x:75,y:55,fx:7,fy:6,tilt:5},
+
+  {x:0,y:0,fx:0,fy:0,tilt:0}
+];
+
+function randomWonder() {
+  clearTimeout(gazeTimer);
+
+  if (sleeping || busy || dragging) return;
+
+  const d = directions[
+    Math.floor(Math.random()*directions.length)
+  ];
+
+  look(d.x,d.y);
+
+  moveFace(
+    d.fx*1.8,
+    d.fy*1.8,
+    d.tilt,
+    rand(.96,1.04)
+  );
+
+  gazeTimer = setTimeout(() => {
+    if (sleeping || busy || dragging) return;
+
+    returnToCenter();
+    look(0,0);
+
+    gazeTimer = setTimeout(
+      randomWonder,
+      rand(1200,3500)
+    );
+  },rand(2000,4500));
+}
+
+/* OCCASIONAL BIGGER MOVEMENTS */
+
+function cornerWonder() {
+  if (sleeping || busy || dragging) return;
+
+  const chance = Math.random();
+  let x = 0, y = 0, tilt = 0;
+
+  if (chance < .15) {
+    x = Math.random() < .5 ? -5 : 5;
+    y = -3.5;
+    tilt = x < 0 ? -4 : 4;
+  } else if (chance < .30) {
+    x = Math.random() < .5 ? -4 : 4;
+    y = rand(-1.5,2);
+    tilt = x < 0 ? -3 : 3;
+  } else {
+    x = rand(-2.2,2.2);
+    y = rand(-1.8,1.8);
+    tilt = rand(-2,2);
+  }
+
+  moveFace(x,y,tilt,rand(.98,1.02));
+
+  setTimeout(() => {
+    if (!sleeping && !busy) returnToCenter();
+  },rand(1800,3500));
+}
+
+function randomLook() {
+  if (sleeping || busy || dragging) return;
+
+  const d = directions[
+    Math.floor(Math.random()*directions.length)
+  ];
+
+  look(d.x,d.y);
+
+  gazeTimer = setTimeout(
+    randomLook,
+    rand(1800,4500)
+  );
+}
+
+function scheduleWonder() {
+  setTimeout(() => {
+    if (!sleeping && !busy && !dragging) {
+      if (Math.random() < .65) {
+        cornerWonder();
+      } else {
+        randomWonder();
+      }
+    }
+
+    scheduleWonder();
+  },rand(6500,14000));
+}
+
+/* BLINKING */
+
+function blink() {
+  if (sleeping || busy) return;
+
+  leftEye.style.height = "4px";
+  rightEye.style.height = "4px";
+
+  setTimeout(() => {
+    if (!sleeping) {
+      leftEye.style.height = "";
+      rightEye.style.height = "";
+    }
+  },130);
+}
+
+function scheduleBlink() {
+  setTimeout(() => {
+    if (!sleeping && !busy) blink();
+    scheduleBlink();
+  },rand(2500,6500));
+}
+
+/* ACTIVITY CONTROL */
+
+function stopActivity() {
+  clearTimeout(activityEndTimer);
+  cancelAnimationFrame(soccerFrame);
+
+  ball.classList.remove("active");
+  phone.classList.remove("active");
+  chess.classList.remove("active");
+
+  busy = false;
+  returnToCenter();
+}
+
+function finishActivity(delay=1800) {
+  clearTimeout(activityEndTimer);
+
+  activityEndTimer = setTimeout(() => {
+    if (sleeping || hungry) return;
+
+    busy = false;
+    expression("");
+    returnToCenter();
+    look(0,0);
+    randomWonder();
+    scheduleActivity();
+  },delay);
+}
+
+/* RANDOM ACTIVITIES */
+
+function scheduleActivity() {
+  clearTimeout(activityTimer);
+
+  if (sleeping || hungry || busy) return;
+
+  activityTimer = setTimeout(() => {
+    if (sleeping || hungry || busy) return;
+
+    const chance = Math.random();
+
+    if (chance < .23) playSoccer();
+    else if (chance < .36) playChess();
+    else if (chance < .48) checkPhone();
+    else if (chance < .62) listenToMusic();
+    else if (chance < .72) curious();
+    else if (chance < .81) happyMoment();
+    else if (chance < .89) confusedMoment();
+    else if (chance < .95) daydream();
+    else funnyMoment();
+
+  },rand(14000,48000));
+}
+
+/* SOCCER */
+
+function playSoccer() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  ball.classList.add("active");
+  showSymbol("⚽");
+
+  let x = 0;
+  let direction = 1;
+  const start = Date.now();
+
+  function animate() {
+    if (!busy || sleeping) return;
+
+    x += direction*3.5;
+
+    if (x > innerWidth-65) direction = -1;
+    if (x < 0) direction = 1;
+
+    const y = innerHeight*.58 +
+      Math.sin((Date.now()-start)/180)*45;
+
+    ball.style.left = x+"px";
+    ball.style.top = y+"px";
+
+    const target = x-innerWidth/2;
+
+    look(
+      Math.max(-45,Math.min(45,target*.1)),
+      10
+    );
+
+    moveFace(0,0,Math.sin(Date.now()/150)*1.5,1);
+
+    soccerFrame = requestAnimationFrame(animate);
+  }
+
+  animate();
+
+  activityEndTimer = setTimeout(() => {
+    cancelAnimationFrame(soccerFrame);
+    ball.classList.remove("active");
+
+    expression("happy");
+    happySound();
+    finishActivity(1800);
+  },rand(15000,23000));
+}
+
+/* CHESS */
+
+function playChess() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  chess.classList.add("active");
+
+  expression("curious");
+  showSymbol("?");
+
+  let count = 0;
+
+  const interval = setInterval(() => {
+    if (!busy) {
+      clearInterval(interval);
+      return;
+    }
+
+    look(count%2 ? 25 : -25,count%2 ? -10 : 10);
+    count++;
+    sound(450+count*60,.1);
+  },1000);
+
+  activityEndTimer = setTimeout(() => {
+    clearInterval(interval);
+    chess.classList.remove("active");
+
+    expression("happy");
+    happySound();
+    finishActivity(1800);
+  },rand(7000,11000));
+}
+
+/* PHONE */
+
+function checkPhone() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  phone.classList.add("active");
+
+  expression("curious");
+  look(0,20);
+  showSymbol("...");
+
+  sound(800,.08);
+
+  activityEndTimer = setTimeout(() => {
+    phone.classList.remove("active");
+
+    expression("surprised");
+    showSymbol("!");
+    surprisedSound();
+    finishActivity(1800);
+  },rand(5000,9000));
+}
+
+/* RANDOM EMOTIONS */
+
+function happyMoment() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  expression("happy");
+  showSymbol("✦");
+  happySound();
+  finishActivity(3000);
+}
+
+function curious() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  expression("surprised");
+  showSymbol("?");
+  look(25,-15);
+  sound(700,.16);
+  finishActivity(2500);
+}
+
+function confusedMoment() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  expression("confused");
+  showSymbol("?");
+  moveFace(2,0,5,1);
+  sound(350,.15);
+  finishActivity(2800);
+}
+
+function daydream() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  expression("");
+  showSymbol("...");
+  look(0,-25);
+  moveFace(0,-2,0,1);
+  sound(500,.18);
+  finishActivity(4000);
+}
+
+function funnyMoment() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  expression("surprised");
+  showSymbol("!");
+  moveFace(0,1,-5,1.02);
+  surprisedSound();
+
+  setTimeout(() => {
+    if (!sleeping && busy) {
+      expression("laughing");
+      happySound();
+    }
+  },900);
+
+  finishActivity(2800);
+}
+
+function laugh() {
+  if (sleeping || hungry) return;
+
+  stopActivity();
+  busy = true;
+  expression("laughing");
+  showSymbol("✦");
+  happySound();
+  finishActivity(2500);
+}
+
+function dizzy() {
+  stopActivity();
+  busy = true;
+  expression("dizzy");
+  showSymbol("💫");
+  sound(250,.3,"sawtooth",.025);
+  finishActivity(2500);
+}
+
+/* MUSIC AND HEADPHONES */
+
+function musicBeat() {
+  if (!wearingHeadphones || sleeping) return;
+
+  const notes = [440,520,660,780,590,880];
+  const note = notes[Math.floor(Math.random()*notes.length)];
+
+  sound(note,.18,"triangle",.025);
+}
+
+function listenToMusic() {
+  if (busy || sleeping || hungry) return;
+
+  busy = true;
+  wearingHeadphones = true;
+
+  headphones.classList.add("visible");
+  musicNotes.classList.add("visible");
+
+  expression("happy");
+  showSymbol("♪");
+
+  let danceCount = 0;
+
+  musicTimer = setInterval(() => {
+    if (!wearingHeadphones || sleeping) return;
+
+    musicBeat();
+
+    const bounce = danceCount%2 ? 2 : -2;
+    const tilt = danceCount%2 ? 7 : -7;
+
+    moveFace(
+      rand(-2,2),
+      bounce,
+      tilt,
+      rand(1,1.03)
+    );
+
+    look(
+      danceCount%2 ? 15 : -15,
+      rand(-5,5)
+    );
+
+    danceCount++;
+  },650);
+
+  // Music has no automatic ending.
+  // It continues until touch or shake.
+}
+
+function stopMusic() {
+  clearInterval(musicTimer);
+
+  wearingHeadphones = false;
+  headphones.classList.remove("visible");
+  musicNotes.classList.remove("visible");
+
+  returnToCenter();
+}
+
+/* HUNGER */
+
+function scheduleHunger() {
+  clearTimeout(hungerTimer);
+
+  hungerTimer = setTimeout(() => {
+    if (sleeping || busy || hungry) {
+      scheduleHunger();
+      return;
+    }
+
+    becomeHungry();
+  },rand(300000,720000));
+}
+
+function becomeHungry() {
+  if (sleeping || busy) {
+    scheduleHunger();
+    return;
+  }
+
+  stopActivity();
+  stopMusic();
+
+  hungry = true;
+  busy = true;
+
+  expression("sad");
+  sadSound();
+  showSymbol("...");
+
+  burger.style.left = "7%";
+  burger.style.top = "auto";
+  burger.style.bottom = "9%";
+  burger.classList.add("visible");
+}
+
+/* BURGER DRAGGING */
+
+burger.addEventListener("pointerdown",e => {
+  if (!hungry) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+
+  resetInactivity();
+  dragging = true;
+  burger.setPointerCapture(e.pointerId);
+});
+
+burger.addEventListener("pointermove",e => {
+  if (!dragging) return;
+
+  burger.style.left = (e.clientX-25)+"px";
+  burger.style.top = (e.clientY-25)+"px";
+  burger.style.bottom = "auto";
+
+  look(
+    Math.max(-45,Math.min(45,(e.clientX-innerWidth/2)*.08)),
+    Math.max(-25,Math.min(25,(e.clientY-innerHeight/2)*.08))
+  );
+});
+
+burger.addEventListener("pointerup",e => {
+  if (!dragging) return;
+
+  dragging = false;
+
+  const r = mouth.getBoundingClientRect();
+  const mx = r.left+r.width/2;
+  const my = r.top+r.height/2;
+
+  const distance = Math.hypot(
+    e.clientX-mx,
+    e.clientY-my
+  );
+
+  if (distance < 130) {
+    eatBurger();
+  } else {
+    burger.style.left = "7%";
+    burger.style.top = "auto";
+    burger.style.bottom = "9%";
+    look(0,0);
+  }
+});
+
+function eatBurger() {
+  hungry = false;
+  burger.classList.remove("visible");
+
+  expression("eating");
+  showSymbol("😋");
+  eatSound();
+
+  setTimeout(() => {
+    expression("happy");
+    happySound();
+
+    setTimeout(() => {
+      busy = false;
+      expression("");
+
+      randomWonder();
+      scheduleActivity();
+      scheduleHunger();
+    },2200);
+  },1700);
+}
+
+/* SLEEP AFTER 10 MINUTES */
+
+function resetInactivity() {
+  lastInteraction = Date.now();
+  clearTimeout(inactivityTimer);
+
+  if (sleeping) return;
+
+  inactivityTimer = setTimeout(() => {
+    if (Date.now()-lastInteraction >= 600000) {
+      goToSleep();
+    }
+  },600000);
+}
+
+function goToSleep() {
+  stopActivity();
+  stopMusic();
+
+  clearTimeout(activityTimer);
+  clearTimeout(hungerTimer);
+
+  hungry = false;
+  burger.classList.remove("visible");
+
+  busy = false;
+  sleeping = true;
+
+  expression("sleeping");
+  look(0,0);
+  returnToCenter();
+
+  showSymbol("💤",1000000);
+  sound(220,.5);
+}
+
+function wakeUp(shaken=false) {
+  sleeping = false;
+  resetInactivity();
+
+  if (shaken) {
+    expression("angry");
+    angrySound();
+    showSymbol("!");
+    moveFace(0,0,-5,1.03);
+  } else {
+    expression("surprised");
+    surprisedSound();
+    showSymbol("!");
+    moveFace(0,0,3,1.04);
+  }
+
+  setTimeout(() => {
+    if (sleeping) return;
+
+    expression("");
+    returnToCenter();
+
+    randomWonder();
+    scheduleActivity();
+    scheduleHunger();
+  },2500);
+}
+
+/* TOUCH AND TICKLING */
+
+face.addEventListener("pointerdown",e => {
+  keepScreenAwake();
+
+  if (e.target === burger || burger.contains(e.target)) return;
+
+  resetInactivity();
+  userInteracted = true;
+
+  if (audioContext && audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  if (!audioContext) sound(500,.08);
+
+  startListening();
+
+  if (sleeping) {
+    wakeUp(false);
+    return;
+  }
+
+  if (hungry) return;
+
+  if (busy) {
+    stopActivity();
+    stopMusic();
+  }
+
+  busy = true;
+  touchStart = {x:e.clientX,y:e.clientY};
+  touchMoves = 0;
+
+  look(
+    Math.max(-40,Math.min(40,(e.clientX-innerWidth/2)*.08)),
+    Math.max(-25,Math.min(25,(e.clientY-innerHeight/2)*.08))
+  );
+
+  expression("happy");
+  happySound();
+});
+
+face.addEventListener("pointermove",e => {
+  if (!touchStart || sleeping || hungry) return;
+
+  const distance = Math.hypot(
+    e.clientX-touchStart.x,
+    e.clientY-touchStart.y
+  );
+
+  if (distance > 12) touchMoves++;
+
+  if (touchMoves > 5) {
+    expression("laughing");
+    showSymbol("✦",800);
+  }
+});
+
+function finishTouch() {
+  if (!touchStart) return;
+
+  touchStart = null;
+
+  if (sleeping || hungry) return;
+
+  if (busy) {
+    setTimeout(() => {
+      if (busy && !sleeping && !hungry) {
+        busy = false;
+        expression("");
+        randomWonder();
+        scheduleActivity();
+      }
+    },1200);
+  }
+}
+
+face.addEventListener("pointerup",finishTouch);
+face.addEventListener("pointercancel",finishTouch);
+
+/* SHAKE DETECTION */
+
+window.addEventListener("devicemotion",e => {
+  const a = e.accelerationIncludingGravity;
+  if (!a) return;
+
+  const strength =
+    Math.abs(a.x||0)+
+    Math.abs(a.y||0)+
+    Math.abs(a.z||0);
+
+  if (strength > 35 && Date.now()-lastShake > 1500) {
+    lastShake = Date.now();
+    resetInactivity();
+
+    if (sleeping) {
+      wakeUp(true);
+      return;
+    }
+
+    if (hungry) return;
+
+    dizzy();
+    stopMusic();
+
+    setTimeout(() => {
+      if (!sleeping && !hungry) {
+        busy = false;
+        expression("");
+        randomWonder();
+        scheduleActivity();
+      }
+    },2600);
+  }
+});
+
+/* VOICE RECOGNITION */
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  recognition.lang = "en-US";
+
+  recognition.onresult = event => {
+    const result =
+      event.results[event.results.length-1][0]
+      .transcript.toLowerCase();
+
+    if (result.includes("bmo")) {
+      resetInactivity();
+
+      stopActivity();
+      stopMusic();
+
+      hungry = false;
+      burger.classList.remove("visible");
+      sleeping = false;
+
+      expression("surprised");
+      showSymbol("!");
+      surprisedSound();
+
+      setTimeout(() => {
+        expression("happy");
+        happySound();
+
+        setTimeout(() => {
+          if (sleeping) return;
+
+          expression("");
+          busy = false;
+
+          randomWonder();
+          scheduleActivity();
+          scheduleHunger();
+        },1500);
+      },1000);
+    }
+  };
+
+  recognition.onend = () => {
+    if (listening && userInteracted) {
+      setTimeout(() => {
+        try { recognition.start(); } catch(e) {}
+      },1200);
+    }
+  };
+
+  recognition.onerror = () => {};
+}
+
+function startListening() {
+  if (!recognition || listening) return;
+
+  listening = true;
+
+  try { recognition.start(); } catch(e) {}
+}
+
+/* RANDOM SOUND EFFECTS */
+
+function scheduleRandomSound() {
+  clearTimeout(randomSoundTimer);
+
+  randomSoundTimer = setTimeout(() => {
+    if (!sleeping && !busy && !hungry && userInteracted) {
+      if (Math.random() < .35) randomSound();
+    }
+
+    scheduleRandomSound();
+  },rand(25000,65000));
+}
+
+/* NEW RANDOM EMOTIONS */
+
+function scheduleRandomEmotion() {
+  setTimeout(() => {
+    if (!sleeping && !busy && !hungry && !dragging) {
+
+      const emotions = [
+        "happy",
+        "laughing",
+        "surprised",
+        "sad",
+        "angry",
+        "confused",
+        "worried",
+        "excited",
+        "sleepy",
+        "love",
+        "bored"
+      ];
+
+      const chosen =
+        emotions[Math.floor(Math.random()*emotions.length)];
+
+      expression(chosen);
+
+      if (chosen === "happy") happySound();
+      if (chosen === "surprised") surprisedSound();
+      if (chosen === "sad") sadSound();
+      if (chosen === "angry") angrySound();
+
+      setTimeout(() => {
+        if (!sleeping && !busy && !hungry) {
+          expression("");
+        }
+      },rand(2000,5000));
+    }
+
+    scheduleRandomEmotion();
+
+  },rand(12000,35000));
+}
+
+/* START EVERYTHING */
+
+randomWonder();
+scheduleWonder();
+scheduleBlink();
+resetInactivity();
+scheduleActivity();
+scheduleHunger();
+scheduleRandomSound();
+scheduleRandomEmotion();
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("D.O.T. service worker registered!"))
+      .catch(error => console.error("Service worker error:", error));
+  });
+}
+</script>
+</body>
+</html>

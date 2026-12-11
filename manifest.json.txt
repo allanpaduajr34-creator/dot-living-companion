@@ -1,0 +1,14 @@
+
+{
+  "name": "D.O.T. Living Companion",
+  "short_name": "D.O.T.",
+  "description": "Your digital living companion",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": []
+}
+ 
